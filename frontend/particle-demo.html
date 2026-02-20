@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Particle Background Demo</title>
+    <style>
+        :root {
+            --background: oklch(0.2 0.1 240);
+            --foreground: oklch(0.985 0 0);
+            --card: oklch(0.205 0 0);
+            --primary: oklch(0.65 0.10687 182.4689);
+            --radius: 0.625rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Particle Background Styles */
+        .particle-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(1px);
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Particle Size Classes */
+        .particle-small {
+            width: 4px;
+            height: 4px;
+        }
+
+        .particle-medium {
+            width: 8px;
+            height: 8px;
+        }
+
+        .particle-large {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* Particle Color Classes */
+        .particle-blue {
+            background-color: rgb(96 165 250 / 0.3);
+            box-shadow: 0 0 6px rgb(96 165 250 / 0.2);
+        }
+
+        .particle-purple {
+            background-color: rgb(168 85 247 / 0.3);
+            box-shadow: 0 0 6px rgb(168 85 247 / 0.2);
+        }
+
+        .particle-teal {
+            background-color: rgb(45 212 191 / 0.3);
+            box-shadow: 0 0 6px rgb(45 212 191 / 0.2);
+        }
+
+        .particle-pink {
+            background-color: rgb(244 114 182 / 0.3);
+            box-shadow: 0 0 6px rgb(244 114 182 / 0.2);
+        }
+
+        /* Animation Keyframes */
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-20vh) translateX(20px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float-down {
+            0% {
+                transform: translateY(-20vh) translateX(0) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(100vh) translateX(-20px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float-left {
+            0% {
+                transform: translateX(100vw) translateY(0) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateX(-20vw) translateY(20px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float-right {
+            0% {
+                transform: translateX(-20vw) translateY(0) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateX(100vw) translateY(-20px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float-diagonal-up {
+            0% {
+                transform: translateX(-10vw) translateY(100vh) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateX(110vw) translateY(-20vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes float-diagonal-down {
+            0% {
+                transform: translateX(110vw) translateY(-20vh) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateX(-10vw) translateY(100vh) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Animation Classes */
+        .animate-float-up {
+            animation: float-up var(--animation-duration) var(--animation-delay) infinite linear;
+        }
+        
+        .animate-float-down {
+            animation: float-down var(--animation-duration) var(--animation-delay) infinite linear;
+        }
+        
+        .animate-float-left {
+            animation: float-left var(--animation-duration) var(--animation-delay) infinite linear;
+        }
+        
+        .animate-float-right {
+            animation: float-right var(--animation-duration) var(--animation-delay) infinite linear;
+        }
+        
+        .animate-float-diagonal-up {
+            animation: float-diagonal-up var(--animation-duration) var(--animation-delay) infinite linear;
+        }
+        
+        .animate-float-diagonal-down {
+            animation: float-diagonal-down var(--animation-duration) var(--animation-delay) infinite linear;
+        }
+
+        /* Respect reduced motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            .animate-float-up,
+            .animate-float-down,
+            .animate-float-left,
+            .animate-float-right,
+            .animate-float-diagonal-up,
+            .animate-float-diagonal-down {
+                animation: none;
+            }
+        }
+
+        /* Content Styles */
+        .content-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .demo-card {
+            background-color: var(--card);
+            border: 1px solid rgb(255 255 255 / 0.1);
+            border-radius: var(--radius);
+            padding: 3rem;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .demo-card h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), #60a5fa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .demo-card p {
+            color: rgb(255 255 255 / 0.8);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .demo-button {
+            background-color: var(--primary);
+            color: var(--foreground);
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: calc(var(--radius) - 2px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-right: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .demo-button:hover {
+            background-color: oklch(0.7 0.10687 182.4689);
+            transform: translateY(-2px);
+        }
+
+        .demo-button:active {
+            transform: translateY(0);
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background-color: rgb(255 255 255 / 0.05);
+            border: 1px solid rgb(255 255 255 / 0.1);
+            border-radius: calc(var(--radius) - 2px);
+            padding: 1.5rem;
+        }
+
+        .feature-card h3 {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            font-size: 0.875rem;
+            color: rgb(255 255 255 / 0.7);
+            margin-bottom: 0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: rgb(255 255 255 / 0.5);
+            font-size: 0.875rem;
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 640px) {
+            .particle-small {
+                width: 6px;
+                height: 6px;
+            }
+
+            .particle-medium {
+                width: 12px;
+                height: 12px;
+            }
+
+            .particle-large {
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .demo-card {
+                padding: 2rem;
+                margin: 1rem;
+            }
+
+            .demo-card h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle Background Container -->
+    <div class="particle-container" id="particleContainer" aria-hidden="true">
+        <!-- Particles will be generated here by JavaScript -->
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-container">
+        <main class="main-content">
+            <div class="demo-card">
+                <h1>Particle Demo</h1>
+                <p>
+                    This is a demonstration of the particle background system. 
+                    The particles float around in different directions with various 
+                    colors and sizes, creating a subtle animated background effect.
+                </p>
+                
+                <button class="demo-button" onclick="regenerateParticles()">
+                    Regenerate Particles
+                </button>
+                
+                <button class="demo-button" onclick="toggleParticles()">
+                    Toggle Animation
+                </button>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>18 Particles</h3>
+                        <p>Multiple floating particles with random properties for dynamic visual interest.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>6 Directions</h3>
+                        <p>Up, down, left, right, diagonal-up, and diagonal-down movement patterns.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>4 Colors</h3>
+                        <p>Blue, purple, teal, and pink particles with 30% opacity and glow effects.</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>3 Sizes</h3>
+                        <p>Small, medium, and large particles with responsive sizing.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="footer">
+            <p>Particle Background Demo - FastAPI Template</p>
+        </footer>
+    </div>
+
+    <script>
+        // Particle system configuration
+        const PARTICLE_COUNT = 18;
+        const SIZES = ['small', 'medium', 'large'];
+        const COLORS = ['blue', 'purple', 'teal', 'pink'];
+        const DIRECTIONS = ['up', 'down', 'left', 'right', 'diagonal-up', 'diagonal-down'];
+
+        let particles = [];
+        let animationsEnabled = true;
+
+        // Generate random particle properties
+        function generateParticle(id) {
+            return {
+                id: id,
+                size: SIZES[Math.floor(Math.random() * SIZES.length)],
+                color: COLORS[Math.floor(Math.random() * COLORS.length)],
+                startPosition: {
+                    x: Math.random() * 100, // Percentage
+                    y: Math.random() * 100  // Percentage
+                },
+                animationDelay: Math.random() * 8, // 0-8 seconds delay
+                animationDuration: 12 + Math.random() * 20, // 12-32 seconds duration
+                direction: DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)]
+            };
+        }
+
+        // Create a particle DOM element
+        function createParticleElement(particle) {
+            const element = document.createElement('div');
+            element.className = `particle particle-${particle.size} particle-${particle.color} animate-float-${particle.direction}`;
+            element.id = `particle-${particle.id}`;
+            
+            // Set position and animation properties
+            element.style.left = `${particle.startPosition.x}%`;
+            element.style.top = `${particle.startPosition.y}%`;
+            element.style.setProperty('--animation-delay', `${particle.animationDelay}s`);
+            element.style.setProperty('--animation-duration', `${particle.animationDuration}s`);
+            
+            return element;
+        }
+
+        // Initialize particles
+        function initParticles() {
+            const container = document.getElementById('particleContainer');
+            container.innerHTML = ''; // Clear existing particles
+            
+            particles = [];
+            
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                const particle = generateParticle(i);
+                particles.push(particle);
+                
+                const element = createParticleElement(particle);
+                container.appendChild(element);
+            }
+        }
+
+        // Regenerate particles with new random properties
+        function regenerateParticles() {
+            initParticles();
+        }
+
+        // Toggle particle animations
+        function toggleParticles() {
+            animationsEnabled = !animationsEnabled;
+            const container = document.getElementById('particleContainer');
+            
+            if (animationsEnabled) {
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+            
+            // Update button text
+            const button = event.target;
+            button.textContent = animationsEnabled ? 'Toggle Animation' : 'Enable Animation';
+        }
+
+        // Log particle information for debugging
+        function logParticleInfo() {
+            console.log('Generated Particles:', particles);
+            
+            const directionCounts = DIRECTIONS.reduce((acc, dir) => {
+                acc[dir] = particles.filter(p => p.direction === dir).length;
+                return acc;
+            }, {});
+            
+            const colorCounts = COLORS.reduce((acc, color) => {
+                acc[color] = particles.filter(p => p.color === color).length;
+                return acc;
+            }, {});
+            
+            const sizeCounts = SIZES.reduce((acc, size) => {
+                acc[size] = particles.filter(p => p.size === size).length;
+                return acc;
+            }, {});
+            
+            console.log('Direction distribution:', directionCounts);
+            console.log('Color distribution:', colorCounts);
+            console.log('Size distribution:', sizeCounts);
+        }
+
+        // Initialize particles when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initParticles();
+            logParticleInfo();
+            
+            // Add some interactive features
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'r' || e.key === 'R') {
+                    regenerateParticles();
+                    logParticleInfo();
+                }
+                
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    toggleParticles();
+                }
+            });
+            
+            console.log('Particle Background Demo loaded!');
+            console.log('Press "R" to regenerate particles');
+            console.log('Press "Space" to toggle animations');
+        });
+
+        // Add particle on mouse click for fun
+        document.addEventListener('click', function(e) {
+            if (e.target.tagName === 'BUTTON') return; // Don't add particles on button clicks
+            
+            const container = document.getElementById('particleContainer');
+            const rect = container.getBoundingClientRect();
+            
+            const tempParticle = generateParticle(Date.now());
+            tempParticle.startPosition = {
+                x: ((e.clientX - rect.left) / rect.width) * 100,
+                y: ((e.clientY - rect.top) / rect.height) * 100
+            };
+            
+            const element = createParticleElement(tempParticle);
+            element.style.animationDelay = '0s';
+            element.style.animationDuration = '8s';
+            element.style.animationIterationCount = '1';
+            
+            container.appendChild(element);
+            
+            // Remove the temporary particle after animation
+            setTimeout(() => {
+                if (element.parentNode) {
+                    element.parentNode.removeChild(element);
+                }
+            }, 8000);
+        });
+    </script>
+</body>
+</html>

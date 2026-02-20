@@ -29,3 +29,11 @@ def test_email(email_to: EmailStr) -> Message:
 @router.get("/health-check/")
 async def health_check() -> bool:
     return True
+
+
+@router.get("/new_endpoint")
+async def new_endpoint() -> dict[str, str]:
+    """
+    New endpoint that returns success status.
+    """
+    return {"success": "ok"}

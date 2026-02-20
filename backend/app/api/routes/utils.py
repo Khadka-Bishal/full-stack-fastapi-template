@@ -29,3 +29,8 @@ def test_email(email_to: EmailStr) -> Message:
 @router.get("/health-check/")
 async def health_check() -> bool:
     return True
+
+
+@router.get("/new_health/")
+async def new_health() -> dict:
+    return {"Agent": "success"}
